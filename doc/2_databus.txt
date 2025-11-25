@@ -1,0 +1,145 @@
+JSON-R Yapısı - Bölüm 3: dataBus
+
+------------------------------------------------------------
+🧩 3. dataBus Nesnesi
+
+Genel Tanım:
+dataBus, bir sayfa (PAGE) ve altındaki bileşenlerin (COMPONENT, ELEMENT)
+kullandığı tüm veri kümelerini tutan merkezi bir nesnedir.
+Uygulama genelinde veri alışverişi, geçici depolama, listeler
+ve sistem değişkenleri bu yapı üzerinden yönetilir.
+
+------------------------------------------------------------
+Genel Yapı:
+[
+  {
+    "id": "0",
+    "NAME": "Global Table",
+    "ALIAS": "_GLOBAL",
+    "TIME": "2025-10-29T12:00:00.000Z",
+    "DATA": []
+  },
+  {
+    "id": "_SYSTEM",
+    "NAME": "System Table",
+    "ALIAS": "_SYSTEM",
+    "TIME": "2025-10-29T12:00:00.000Z",
+    "DATA": []
+  },
+  {
+    "id": "#LOG",
+    "NAME": "Log Table",
+    "ALIAS": "_LOG",
+    "TIME": "2025-10-29T12:00:00.000Z",
+    "DATA": []
+  },
+  {
+    "id": "11",
+    "NAME": "OGRENCI",
+    "ALIAS": "_OGRENCI",
+    "TIME": "2025-10-29T12:00:00.000Z",
+    "DATA": [
+      { "ID": 1, "AD": "Ali", "SOYAD": "Kaya" },
+      { "ID": 2, "AD": "Ayşe", "SOYAD": "Demir" }
+    ]
+  }
+]
+
+------------------------------------------------------------
+Sistem Tabloları (Standart 3 Tablo):
+
+ID        | ALIAS     | Açıklama
+-----------|------------|-------------------------------------------
+"0"        | _GLOBAL    | DATABASE tanımı olmayan verilerin tutulduğu tablo.
+"_SYSTEM"  | _SYSTEM    | Sistem değişkenleri ve fonksiyonların bulunduğu tablo.
+"#LOG"     | _LOG       | Log kayıtlarını tutan tablo.
+
+------------------------------------------------------------
+Kullanıcı Tabloları:
+Kullanıcı veya uygulama tarafından tanımlanan, genellikle LIST,
+API veya veritabanı sorguları sonucu oluşan tablolardır.
+
+Örnek:
+{
+  "id": "22",
+  "NAME": "URUNLER",
+  "ALIAS": "_URUNLER",
+  "TIME": "2025-10-29T12:00:00.000Z",
+  "DATA": [
+    { "KOD": "P001", "AD": "Kalem", "FIYAT": 12.5 },
+    { "KOD": "P002", "AD": "Defter", "FIYAT": 25.0 }
+  ]
+}
+
+------------------------------------------------------------
+Tablolara Erişim:
+Tablolara hem "id" hem de "ALIAS" üzerinden erişilebilir.
+
+COMPONENT seviyesinde "PARAMS.DATASOURCE" kullanılır.
+COMPONENT altındaki ELEMENT'lerin "NAME" değerleri tablo alan
+isimleriyle aynıysa, bu alanlar ekranda görüntülenir.
+Veri girişi yapıldığında, aynı isimli tablo alanına (ELEMENT.NAME) yazılır.
+
+------------------------------------------------------------
+Örnek COMPONENT:
+{
+  "ID":"35021",
+  "NAME":"Component Design",
+  "ALIAS":"D3.P0.PAGESTDPROPS",
+  "SXPROPS":{"m":"1px"},
+  "PARAMS":{"DATASOURCE":"_FLAT"},
+  "THEME":{
+    "MuiInputLabel":{"fontSize":"0.8rem","p":"-1px","m":"-5px"},
+    "Field":{"padding":"2px","margin":"1px","fontSize":"0.8rem","lineHeight":"1.2"}
+  },
+  "ELEMENTS":[
+    {
+      "TYPE":"LABEL",
+      "NAME":"LBL",
+      "PARAMS":{"x":0,"y":0,"w":3,"h":1,"INITVALUE":"Page Props"},
+      "PROPS":{"variant":"caption","color":"#ff0000"}
+    }
+  ]
+}
+
+------------------------------------------------------------
+Örnek Veri Elementi (DROPDOWN):
+{
+  "TYPE":"DROPDOWN",
+  "NAME":"COMPID",
+  "PARAMS":{
+    "x":0,"y":0,"w":10,"h":1,
+    "TEXT":true,
+    "DATASOURCE":"COMPONENTS",
+    "FIELD":"ID,LABEL",
+    "TEXTFIELDPROPS":{"placeholder":"Add Component"}
+  },
+  "PROPS":{"size":"small"},
+  "THEME":{
+    "MuiTextField":{"padding":"1px","margin":"1px","fontSize":"0.8rem"},
+    "MuiAutocomplete":{"height":"10px"}
+  }
+}
+
+------------------------------------------------------------
+Örnek Fonksiyon Grupları (Tanımlar Daha Sonra Detaylandırılacak):
+
+_dataBus Fonksiyon Grubu:
+  - setTable
+  - setTableRow
+  - setTableRowField
+  - clearTable
+  - copyTable
+  - getTable
+  - getTableRow
+  - getTableRowField
+
+_io Fonksiyon Grubu:
+  - getTableFromApi
+  - getTableFromList
+  - sendToApi
+
+------------------------------------------------------------
+Not:
+Fonksiyonlar ve parametre setleri ileride "Fonksiyon Kütüphanesi" başlığı
+altında detaylı olarak tanımlanacaktır.

@@ -1,0 +1,120 @@
+📘 3. JSON-R Fonksiyon Kütüphanesi  
+
+🧩 Genel Değişkenler
+────────────────────
+Tüm USERCODE fonksiyonlarına aşağıdaki değişkenler otomatik olarak gönderilir.  
+Bu değişkenler, sistem içinde veri erişimi, sayfa yönetimi veya component kontrolü yapmak için kullanılabilir.
+
+dataBus   : Tüm sistem verilerini (tabloları) içerir. _dataBus fonksiyonları ile bu verilere erişim ve işlem yapılabilir.  
+page      : Mevcut sayfanın meta bilgisini içerir. _page veya _component fonksiyonları ile sayfa veya component üzerinde işlem yapılabilir.  
+component : EVENT’in çalıştığı component meta bilgisidir. Bu component üzerinde alanlara erişim veya düzenleme yapılabilir.  
+element   : EVENT’in bağlı olduğu element meta bilgisidir. Örneğin tıklanan bir butonu disable etmek için kullanılabilir.  
+data      : Component içindeki tüm form verilerini içerir. Element isimleri üzerinden erişim yapılabilir. (Örnek: data.NO, data.ADI)  
+event     : Tetiklenen event’e ait bilgileri içerir. Hangi event’in çalıştığına göre işlem yapılabilir.  
+
+💡 Not: Sistem fonksiyonları bu değişkenlerden birine veya birkaçına ihtiyaç duyabilir. 
+Bu durumda ilgili değişken parametre olarak gönderilmelidir.
+
+3.1 _io Fonksiyonları
+
+3.1.1 getListAll
+────────────────────────────
+Bir liste kaynağındaki tüm verileri okur ve sonucu dataBus içinde tablo olarak oluşturur.
+
+Fonksiyon Tanımı:
+─────────────────
+getListAll(
+  dataBus,   // Tüm tablo verilerini barındıran ana yapı
+  page,      // İşlemin çalıştığı sayfa meta bilgisi
+  listId,    // Verinin okunacağı listenin ID veya ALIAS değeri
+  retTable   // (Opsiyonel) dataBus içinde oluşturulacak tablonun adı
+)
+
+📤 Dönen Değer:
+────────────────
+İşlem sonucunda dataBus içinde yeni bir tablo oluşur.  
+Tablo adı:
+- retTable belirtilmişse bu isimle,
+- Belirtilmemişse listId değeri ile oluşturulur.
+
+
+🧱 JSON-R Kullanım Örneği (USERCODE yöntemi):
+──────────────────────────────────────────────
+"EVENTS": [
+  {
+    "ACTION": "onClick",
+    "EVENT": "USERCODE",
+    "CODE": "_io.getListAll(dataBus, page, 12, 'SEHIR')"
+  }
+]
+
+
+🧩 No-Code JSON-R Kullanım Örneği:
+─────────────────────────────────
+"EVENTS": [
+  {
+    "ACTION": "onClick",
+    "EVENT": "IOGETLISTALL",
+    "LABEL": "Şehir tablosu getir",
+    "LISTID": "12",
+    "RETTABLE": "SEHIR"
+  }
+]
+
+
+📘 Açıklama:
+────────────
+Bu fonksiyon, örneğin sistemdeki bir şehir listesini (LISTID: 12) okur ve sonucu dataBus içinde SEHIR adlı tabloya aktarır.  
+Daha sonra bu tablo, DROPDOWN veya CHECKBOX gibi elementlerin DATASOURCE alanı üzerinden kullanılabilir.
+
+
+
+3.1.2 postList
+──────────────────────────────────────────────
+**Açıklama:**  
+`postList` fonksiyonu, `dataBus` içindeki bir tabloyu (table) alır ve belirtilen liste tanımına (listId) yazar.  
+Fonksiyon **değer döndürmez** — işlem sonucu doğrudan arka planda gerçekleşir: hedef liste güncellenir.
+
+**Kullanım:**
+postList(
+  dataBus,  // dataBus nesnesi
+  page,     // page nesnesi
+  listId,   // Yazılacak listenin ID veya ALIAS'ı
+  table     // dataBus içindeki tablo adı (içerik bu listeye yazılır)
+)
+
+**Parametreler:**
+- dataBus → Sistemdeki tüm tablo verilerini içerir.
+- page → Mevcut sayfa nesnesi.
+- listId → Yazılacak listenin ID veya ALIAS değeri.
+- table → dataBus içinde bulunan tablo adı; bu tablo içeriği liste’ye yazılır.
+
+**Dönen Değer:**
+- Fonksiyon **değer döndürmez**. İşlem sonucu hedef liste sistem içinde güncellenir.
+
+**Örnek Kullanım (USERCODE):**
+"EVENTS":[
+  {
+    "ACTION":"onClick",
+    "EVENT":"USERCODE",
+    "CODE":"_io.postList(dataBus,page,12,'SEHIR')"
+  }
+]
+
+**No-Code (otomatik) versiyonu:**
+"EVENTS":[
+  {
+    "ACTION":"onClick",
+    "EVENT":"IOPOSTLIST",
+    "LABEL":"Şehir tablosunu listeye yaz",
+    "LISTID":"12",
+    "TABLE":"SEHIR"
+  }
+]
+
+──────────────────────────────────────────────
+🧩 AÇIKLAMA ve KULLANIM NOTLARI:
+- `postList` genellikle formdan veya geçici tablolardan toplanan verileri kalıcı liste tanımına aktarmak için kullanılır.
+- Hedef `listId` sistemde tanımlı bir liste olmalıdır; aksi halde işlem hata verebilir veya başarısız olur.
+- Fonksiyon çağrısından sonra listeyi kullanan bileşenler (örneğin dropdown’lar) yeni veriyi görmek için yeniden yüklenebilir.
+──────────────────────────────────────────────

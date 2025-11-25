@@ -1,0 +1,106 @@
+JSON-R SİSTEM DOKÜMANTASYONU
+--------------------------------------------------
+1. SİSTEM VE ALTYAPI YAPISI
+Versiyon: v2.0
+--------------------------------------------------
+
+1.1 ÜYELİK VE ROL SİSTEMİ
+Her kullanıcı geçerli bir Gmail veya e-posta adresi ile sisteme üye olur.
+Üyelik sonrası sistem tarafından üç temel rol otomatik atanır:
+ - ADMIN: Sistem yöneticisi. Tüm yönetim, geliştirme ve yayınlama yetkilerine sahiptir.
+ - USER: Sisteme giriş yapmış kullanıcı. Kendisine açık klasör ve içeriklere erişebilir.
+ - WORLD: Giriş yapmamış tüm kullanıcıları kapsar (herkese açık içerikler).
+
+--------------------------------------------------
+1.2 ROL VE KULLANICI YÖNETİMİ
+Rol ve kullanıcı yönetimi, program menüsünde aşağıdaki başlıklar altındadır:
+
+ - USER MANAGEMENT (User Mang):
+   Kullanıcı ekleme, silme, düzenleme işlemleri bu başlıktadır.
+
+ - AUTHORIZATION MANAGEMENT (Authorization Mang):
+   a. ROLE MANAGEMENT (Role Mang): Rol ekleme, düzenleme ve silme işlemleri.
+   b. APPLICATION AUTH (Application Auth): Uygulama bazlı yetkilendirme (geliştirme aşamasında).
+
+ - TRANSPORTATION MANAGEMENT (Transportation Mang):
+   a. TRANSPORT: Bir klasörü veya içeriği farklı ortama taşıma (ör. QA → PROD).
+   b. ROLLBACK: Yayınlanmış içeriği önceki sürüme geri alma.
+
+ - ADMINISTRATION (Administration):
+   Sistem yöneticisinin yapabileceği özel işlemler burada yer alır (geliştirme aşamasında).
+
+--------------------------------------------------
+1.3 YETKİLENDİRME MODELİ
+JSON-R sisteminde yetkilendirme nesne bazlı değil, klasör bazlıdır.
+Herhangi bir PAGE, COMPONENT veya ELEMENT'e doğrudan yetki verilmez.
+
+Yalnızca klasörlere yetki atanabilir.
+Yetkiler aşağıdaki kodlar ile ifade edilir:
+
+ E : Execute (Sayfayı çalıştırma)
+ R : Read (Nesne içeriğini okuma)
+ W : Write (Düzenleme, yeni nesne oluşturma)
+ D : Delete (Silme)
+ A : All (Tüm yetkiler)
+ P : Publish (Bu klasörden yayın yapma)
+ L : Live (Bu klasöre yayın yapılabilir)
+
+--------------------------------------------------
+1.4 YETKİ HİYERARŞİSİ
+Klasör yapısı ağaç modelindedir.
+Üst klasör yetkileri alt klasörlere devredilir.
+Ancak alt klasörde yetki tanımı varsa, o yetki baskındır.
+
+--------------------------------------------------
+1.5 YAYINLAMA (PUBLISH) MANTIĞI
+Sistemde Geliştirme (DEV), Test (QA) ve Canlı (PROD) ortamları arasında geçiş publish işlemiyle yapılır.
+
+ - Kaynak klasörün 'P' yetkisi olmalıdır.
+ - Hedef klasörün 'L' yetkisi olmalıdır.
+ - Yayınlama bu koşullar sağlanıyorsa yapılabilir.
+
+Yayınlanan içerikler tüm alt nesneleriyle birlikte taşınır.
+
+--------------------------------------------------
+1.6 ÖRNEK KLASÖR YAPISI VE YETKİLER
+
+ /GENEL          -> WORLD: E,R         (Herkese açık içerik)
+ /UYGULAMA       -> USER: E,R,W        (Kullanıcı erişimi)
+ /SISTEM         -> ADMIN: A           (Yönetici erişimi)
+ /CANLI          -> ADMIN: L           (Yayın hedefi)
+ /GELISTIRME     -> ADMIN: P           (Yayın kaynağı)
+
+--------------------------------------------------
+1.7 ROL VE KULLANICI İŞLEMLERİ
+
+ROL İŞLEMLERİ:
+ - Yeni rol oluşturma
+ - Rol düzenleme
+ - Rol silme
+
+KULLANICI İŞLEMLERİ:
+ - Yeni kullanıcı ekleme
+ - Kullanıcı düzenleme
+ - Kullanıcı silme
+
+ROL-KULLANICI İLİŞKİSİ:
+Kullanıcılar bir veya birden fazla role atanabilir.
+Bir kullanıcı birden fazla rol alabilir, en geniş yetki geçerlidir.
+
+--------------------------------------------------
+1.8 ÖRNEK ROL VE KULLANICI TABLOSU
+
+ ROL              | KULLANICI               | AÇIKLAMA
+ ------------------------------------------------------
+ ADMIN            | admin@gmail.com         | Sistem yöneticisi
+ FINANS_YONETICI  | finans@firma.com        | Finans modül erişimi
+ USER             | ali@gmail.com           | Normal kullanıcı
+ WORLD            | (anonim)                | Giriş yapmamış kullanıcılar
+
+--------------------------------------------------
+NOTLAR:
+ - Application Auth ve Administration bölümleri geliştirme aşamasındadır.
+ - Transport ve Rollback işlemleri publish sisteminin bir parçasıdır.
+ - Rol bazlı yetkilendirme dışında nesne bazında yetki tanımı yapılmaz.
+
+--------------------------------------------------

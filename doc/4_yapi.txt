@@ -1,0 +1,1925 @@
+# JSON-R Kullanıcı Manueli – PAGE ve COMPONENT (Fonksiyonlu)
+
+---
+
+## 1. Genel Yapı
+
+JSON-R, sayfa tasarımında **PAGE → COMPONENT → ELEMENT** hiyerarşisini kullanır:
+
+- **PAGE**: Tüm sayfanın şablonudur. Kimlik, stil ve yüklenme eventlerini içerir.  
+- **COMPONENT**: Sayfa üzerinde yer alan alanlar. Örneğin menü, form alanı, başlık vb.  
+- **ELEMENT**: Component içindeki tekil bileşenlerdir. Örneğin bir input kutusu, dropdown veya buton.
+
+---
+
+## 2. PAGE Kullanımı
+
+### Örnek PAGE
+
+```json
+{
+  "ID": "15",
+  "NAME": "Application V3",
+  "ALIAS": "ANASAYFA",
+  "STYLE": "TESTCSS",
+  "EVENTS": [{"ACTION":"Load","EVENT":"USERCODE","CODE":""}],
+  "COMPONENTS": [
+    {
+      "ID":"APPBAR",
+      "PARAMS":{"x":0,"y":0,"w":24,"h":1}
+    },
+    {
+      "ID":"0",
+      "PARAMS":{"x":0,"y":1,"w":24,"h":1},
+      "PROPS":{"bgcolor":"#e25a2b","maxHeight":1,"minHeight":1}
+    },
+    {
+      "ID":"MAINMENU",
+      "ALIAS":"LEFT",
+      "PARAMS":{"x":0,"y":2,"w":1,"h":1,"DATASOURCE":"MENUDATA"}
+    },
+    {
+      "ID":"0",
+      "ALIAS":"MAIN",
+      "PARAMS":{"x":1,"y":2,"w":23,"h":1},
+      "SXPROPS":{"bgcolor":"#edf7f6"}
+    }
+  ]
+}
+```
+
+### PAGE Alan Açıklamaları
+
+| Alan      | Açıklama |
+|-----------|----------|
+| ID        | PAGE kimliği veya sabit referans. `ID: "0"` → Boş component anlamında kullanılır |
+| NAME      | Sayfa ismi |
+| ALIAS     | Fonksiyonlarda kullanılabilecek isim |
+| STYLE     | Sistemde tanımlı CSS / stil ismi |
+| EVENTS    | Sayfa yüklenirken çalışacak eventler (`Load` gibi) |
+| COMPONENTS| Sayfada yer alacak componentler listesi |
+
+### PAGE Fonksiyonları (`_page`) – Örnek Fonksiyonlar
+
+| Fonksiyon           | Açıklama |
+|--------------------|----------|
+| addComponent        | Sayfaya yeni bir component ekler |
+| getComponent        | Sayfadaki mevcut component’i getirir |
+| deleteComponent     | Component’i sayfadan siler |
+| replaceComponent    | Mevcut component’i başka bir component ile değiştirir |
+
+> Not: Bunlar sadece **örnek fonksiyonlar**dır. Gelecekte PAGE fonksiyon seti genişletilecektir.
+
+---
+
+## 3. COMPONENT Kullanımı
+
+### Örnek COMPONENT
+
+```json
+{
+  "ID": "35021",
+  "NAME": "Design",
+  "ALIAS": "PAGESTDPROPS",
+  "SXPROPS": {"m":"1px"},
+  "PARAMS": {"DATASOURCE":"_FLAT"},
+  "EVENTS":[{"ACTION":"Load","EVENT":"USERCODE","CODE":""}],
+  "ELEMENTS": [
+    {
+      "TYPE":"INPUTTEXT",
+      "NAME":"AD",
+      "PARAMS":{"x":0,"y":0,"w":5,"h":1},
+      "PROPS":{"label":"Ad","size":"small","placeholder":"Ad giriniz"},
+      "SXPROPS":{"& .MuiInputBase-input":{"fontSize":"0.8rem"}}
+    },
+    {
+      "TYPE":"INPUTTEXT",
+      "NAME":"SOYAD",
+      "PARAMS":{"x":0,"y":1,"w":5,"h":1},
+      "PROPS":{"label":"Soyad","size":"small","placeholder":"Soyad giriniz"},
+      "SXPROPS":{"& .MuiInputBase-input":{"fontSize":"0.8rem"}}
+    },
+    {
+      "TYPE":"BUTTON",
+      "NAME":"SAVE_BTN",
+      "PARAMS":{"x":0,"y":2,"w":5,"h":1},
+      "PROPS":{"variant":"contained","size":"small","color":"primary"},
+      "EVENTS":[{"EVENT":"onClick","TYPE":"USERCODE","CODE":"alert('Kaydedildi');"}]
+    }
+  ]
+}
+```
+
+### COMPONENT Alan Açıklamaları
+
+| Alan      | Açıklama |
+|-----------|----------|
+| ID        | Component kimliği veya ALIAS. `ID: "0"` → Boş component anlamında kullanılır |
+| NAME      | Component ismi |
+| ALIAS     | Fonksiyonlarda referans için isim |
+| SXPROPS   | Stil ve margin/padding ayarları |
+| PARAMS    | Sayfa üzerindeki konum ve boyut (x,y,w,h) ve DATASOURCE |
+| EVENTS    | Component yüklenirken çalışacak eventler (`Load`) |
+| ELEMENTS  | Component içindeki tüm elementler |
+
+### COMPONENT Fonksiyonları (`_component`) – Örnek Fonksiyonlar
+
+| Fonksiyon              | Açıklama |
+|------------------------|----------|
+| create                 | Yeni bir component oluşturur |
+| copy                   | Mevcut component’i kopyalar |
+| addElement             | Component içine yeni bir element ekler |
+| getElement             | Component içindeki bir element’i getirir |
+| changeElementProp      | Element’in PROPS değerini değiştirir |
+| changeElementParam     | Element’in PARAMS değerini değiştirir |
+
+> Not: Bunlar sadece **örnek fonksiyonlar**dır. Gelecekte COMPONENT fonksiyon seti genişletilecektir.
+
+---
+
+## 4. ELEMENT Kullanımı
+
+| TYPE       | Açıklama                                    | Örnek Kullanım |
+|------------|--------------------------------------------|----------------|
+| INPUTTEXT  | Tek satırlık metin girişi                  | AD, SOYAD      |
+| DROPDOWN   | Seçim yapılabilen liste                    | SINIF          |
+| BUTTON     | Tıklanabilir buton                          | SAVE_BTN       |
+| LABEL      | Sadece metin gösterimi                       | Başlık         |
+
+- `NAME` → Tablo alanı ile eşleşirse veri otomatik kaydedilir.  
+- `PARAMS` → Sayfa üzerindeki konum ve boyut (`x,y,w,h`).  
+- `PROPS` → MUI props ve kullanıcı etkileşim ayarları.  
+- `SXPROPS` → Stil ve font boyutu ayarları.  
+- `EVENTS` → Kullanıcı etkileşimi ile çalışacak fonksiyonlar (`onClick`, `onChange`).
+
+---
+
+## 5. Özet Kullanım Mantığı
+
+1. PAGE → Component ekle, sil veya değiştir (`_page` fonksiyonları).  
+2. Component → Element ekle, getir veya değiştir (`_component` fonksiyonları).  
+3. ELEMENT’in NAME’i `_dataBus` tablosundaki alan adı ile eşleşirse veri otomatik kaydedilir.  
+4. Stil ve font ayarlarını `SXPROPS` ile yönet.  
+5. Event ile kullanıcı etkileşimini kontrol et.
+
+---
+
+
+6. API BAĞLANTI İŞLEMLERİ
+
+JSON-R sisteminde harici API bağlantıları, veri alışverişi veya dış kaynaklı tablo güncellemeleri için tanımlanır. 
+Bu bağlantılar DataBus sistemine entegre olarak çalışır ve genellikle _io fonksiyon grubu tarafından yönetilir.
+
+Her API bağlantısı sistemde bağımsız bir nesne olarak tanımlanır. 
+Bu nesne çağrıldığında ilgili API'den gelen veri "data" nesnesi olarak kullanıcıya iletilir, ardından bu veri üzerinde istenen manipülasyonlar yapılabilir.
+
+-------------------------------------------------
+BAĞLANTI TANIMI (JSON ÖRNEĞİ)
+-------------------------------------------------
+
+{
+  "ID": 5,
+  "LABEL": "role read",
+  "DESCRIPTION": "Role Bilgi alma",
+  "ALIAS": "ROLEGET",
+  "META": {
+    "TYPE": "API",
+    "SOURCE": "https://jsonr.azurewebsites.net/api/Role",
+    "TABLE": ""
+  },
+  "EVENTS": [
+    {
+      "ACTION": "Load",
+      "EVENT": "USERCODE",
+      "CODE": "let dlen = data.length  // gelen bilgi data değişkeni içerisinde gelir. burada data'da değişiklik yapılabilir. gelen data dataBus'a is ve ALIAS bilgileri ile taşınır"
+    }
+  ]
+}
+
+-------------------------------------------------
+AÇIKLAMA
+-------------------------------------------------
+
+ID          : Bağlantı kimliği (benzersiz)
+LABEL       : Bağlantının görünen adı
+DESCRIPTION : Bağlantının açıklaması
+ALIAS       : Fonksiyonel olarak kullanılacak kısa isim (örneğin ROLEGET)
+META.TYPE   : Bağlantı türü (örnek: API, FILE, LOCAL)
+META.SOURCE : Veri kaynağının URL veya dosya adresi
+META.TABLE  : Gelen verinin aktarılacağı tablo ismi (boş bırakılabilir)
+EVENTS      : Bağlantı sonrası çalıştırılacak event tanımları
+
+-------------------------------------------------
+VERİ MANİPÜLASYONU ÖRNEKLERİ
+-------------------------------------------------
+
+Gelen "data" nesnesi üzerinde manipülasyon yapılabilir. 
+Bu işlemler, API’den alınan veriyi sisteme aktarmadan önce dönüştürmek veya 
+hesaplama yapmak için kullanılır.
+
+Örnek 1 - Yeni alan ekleme:
+data.ADSOYAD = data.AD + ' ' + data.SOYAD;
+
+Örnek 2 - Sayısal alanı değiştirme:
+data.UCRET = data.UCRET * 1.1;
+
+Örnek 3 - Liste uzunluğunu kontrol etme:
+let dlen = data.length;
+
+-------------------------------------------------
+SİSTEMSEL AKIŞ
+-------------------------------------------------
+
+1. API bağlantısı tanımlanır (örneğin ROLEGET).
+2. _io.getTableFromApi(ROLEGET) çağrıldığında, belirtilen SOURCE adresine istek yapılır.
+3. Gelen JSON veri “data” nesnesine aktarılır.
+4. Eğer EVENT içinde USERCODE tanımlıysa, bu kod çalıştırılır.
+5. Manipüle edilen veri dataBus’a META.TABLE veya ALIAS üzerinden yazılır.
+
+-------------------------------------------------
+KULLANIM NOTLARI
+-------------------------------------------------
+
+- EVENT alanı zorunlu değildir, ancak veri dönüştürme gerekiyorsa kullanılmalıdır.
+- META.TABLE alanı boş bırakılırsa, veri sadece işlem sırasında kullanılabilir.
+- Gelen data, otomatik olarak JSON nesnesi formatında sisteme geçer.
+- _io fonksiyonları üzerinden çağrılır.
+
+
+7. LİSTE TANIMLAMA VE LİSTE VERİSİ
+
+-------------------------------------------------
+GENEL TANIM
+-------------------------------------------------
+
+JSON-R sisteminde "Liste" yapısı, verilerin sistem içinde tutulduğu, işlendiği ve bileşenler (ELEMENT/COMPONENT) arasında paylaşılabildiği temel veri tabanıdır. 
+Bu yapı DataBus altında yönetilir ve her liste bir tabloya karşılık gelir.
+
+Liste tanımları, alanların (FIELDS) yapısını, veri tiplerini ve sorgulama anahtarlarını içerir. 
+Liste verileri ise bu tanımlara uygun satır kayıtlarını ifade eder.
+
+-------------------------------------------------
+LİSTE TANIMI (JSON ÖRNEĞİ)
+-------------------------------------------------
+
+{
+  "ID": 12,
+  "LABEL": "SINIF tablosu",
+  "ALIAS": "SINIF",
+  "DESCRIPTION": "Öğrenci bilgileri",
+  "FIELDS": [
+    {
+      "NAME": "NO",
+      "TYPE": "NUMBER",   // Veri tipi: NUMBER, TEXT, DATE, DATETIME, BOOLEAN, JSON
+      "LABEL": "Öğrenci no",
+      "KEY": "0",         // Hızlı erişim anahtarı. 0-9 aralığında maksimum 10 indeks tanımlanabilir.
+      "PARAM": ""
+    },
+    {
+      "NAME": "ADI",
+      "TYPE": "TEXT",
+      "LABEL": "Öğrenci adSoyad",
+      "KEY": "",          // Sorgulama gerekmiyorsa boş bırakılır
+      "PARAM": ""
+    }
+  ]
+}
+
+-------------------------------------------------
+ALAN AÇIKLAMALARI
+-------------------------------------------------
+
+ID            : Liste kimliği (benzersiz numara)
+LABEL         : Görünen tablo adı
+ALIAS         : Sistem içinde tabloya erişim kısayolu (örnek: SINIF)
+DESCRIPTION   : Liste açıklaması
+FIELDS        : Tablodaki kolon alanları listesi
+
+FIELDS altındaki alan açıklamaları:
+
+NAME          : Alan adı (örnek: NO, ADI)
+TYPE          : Veri tipi (NUMBER, TEXT, DATE, DATETIME, BOOLEAN, JSON)
+LABEL         : Alanın açıklama etiketi
+KEY           : Hızlı erişim anahtarı. 0–9 arası değer alabilir.
+PARAM         : Ek parametre veya özel kullanım alanı
+
+-------------------------------------------------
+LİSTE VERİSİ (JSON ÖRNEĞİ)
+-------------------------------------------------
+
+[
+  { "NO": 5, "ADI": "Ali Gül" },
+  { "NO": 8, "ADI": "Ayşe Lale" }
+]
+
+Bu örnek veri, yukarıdaki “SINIF” listesi tanımı ile uyumludur. 
+Her obje bir satırı temsil eder ve alan adları tanımdaki "FIELDS.NAME" değerleri ile eşleşir.
+
+-------------------------------------------------
+SİSTEMSEL KULLANIM
+-------------------------------------------------
+
+- Liste tanımları DataBus içinde saklanır ve tablo gibi davranır.
+- Component veya Element içinde "PARAMS.DATASOURCE" değeri olarak bu ALIAS kullanıldığında, 
+  ilgili tabloya otomatik bağlantı kurulur.
+- ELEMENT.NAME değeri, tablo alanı ile eşleşiyorsa veri otomatik olarak bu alana yazılır veya buradan okunur.
+- Liste verileri fonksiyonlar aracılığıyla da yönetilebilir.
+
+
+-------------------------------------------------
+KULLANIM NOTLARI
+-------------------------------------------------
+
+- Tüm alan isimleri benzersiz olmalıdır.
+- Veri tipi, verinin sistem içinde nasıl işleneceğini belirler.
+- KEY alanı, sorgulama performansı için kullanılır. 
+  Örneğin KEY=0 olan alan üzerinden hızlı arama yapılabilir.
+- Liste tanımı ve veri seti ayrı JSON yapılarında tutulur.
+
+
+8. STYLE TANIMLAMA İŞLEMLERİ
+
+-------------------------------------------------
+GENEL TANIM
+-------------------------------------------------
+
+JSON-R sisteminde STYLE tanımları, sayfa (PAGE), bileşen (COMPONENT) ve eleman (ELEMENT) düzeyinde 
+ortak görsel kuralların kullanılmasını sağlar. Bu yapı, CSS temelli stillerin merkezi olarak tanımlanıp 
+farklı yapılara kolayca uygulanmasını mümkün kılar.
+
+Her STYLE tanımı, sistemde benzersiz bir "NAME" ile kaydedilir ve ilgili nesnelerde "STYLE" alanı 
+üzerinden referans verilir.
+
+-------------------------------------------------
+STYLE TANIMI (JSON ÖRNEĞİ)
+-------------------------------------------------
+
+{
+  "NAME": "MYSTYLE",
+  "DESCRIPTION": "Genel yapı",
+  "STYLE": "div {color:red;margin:5;} .MuiTextField-root{color:#aaa;background-color:#f0f0f0;} .MuiRadioGroup-root{color:#aaa;background-color:#f0f0f0;} .MuiRadio-root{color:#aaa;background-color:#0fffff;}"
+}
+
+-------------------------------------------------
+ALAN AÇIKLAMALARI
+-------------------------------------------------
+
+NAME          : Stil ismi. PAGE, COMPONENT veya ELEMENT seviyelerinde bu isim ile çağrılır.
+DESCRIPTION   : Stil açıklaması veya kullanım amacı.
+STYLE         : CSS biçiminde tanımlanmış stil kuralları.
+
+-------------------------------------------------
+STİL TANIMLAMA DETAYLARI
+-------------------------------------------------
+
+STYLE alanı içinde standart CSS sözdizimi kullanılabilir. 
+Birden fazla CSS seçici aynı alanda tanımlanabilir.
+
+Örnek açıklamalar:
+- `div { color:red; margin:5; }`  
+  → Tüm div etiketlerine kırmızı renk ve 5 birim margin uygular.
+- `.MuiTextField-root { color:#aaa; background-color:#f0f0f0; }`  
+  → MUI TextField bileşenlerinde açık gri renk ve açık arka plan uygular.
+- `.MuiRadio-root { background-color:#0fffff; }`  
+  → Radio butonlarının arka planını açık mavi yapar.
+
+-------------------------------------------------
+KULLANIM ALANLARI
+-------------------------------------------------
+
+STYLE tanımı, üç farklı seviyede kullanılabilir:
+
+1. **PAGE Seviyesi**  
+   Tüm sayfaya uygulanır.  
+   ```json
+   { "STYLE": "MYSTYLE" }
+
+2. **COMPONENT Seviyesi**  
+   Tüm sayfaya uygulanır.  
+   ```json
+   { "NAME":"FORM01", "STYLE":"MYSTYLE" }
+
+
+3. **ELEMENT Seviyesi**  
+   Tüm sayfaya uygulanır.  
+   ```json
+   { "TYPE":"INPUTTEXT", "STYLE":"MYSTYLE" }
+
+
+9. KULLANICI FONKSİYON İŞLEMLERİ  
+-------------------------------------------------
+GENEL TANIM  
+-------------------------------------------------
+JSON-R sisteminde kullanıcılar, **EVENTS** alanında **USERCODE** tipi ile çağrılabilen özel JavaScript fonksiyonları tanımlayabilirler.  
+Bu yapı, Low-Code geliştirme desteği sağlar.  
+Kullanıcılar bu fonksiyonlar aracılığıyla verileri işleyebilir, sayfa veya bileşenlerde dinamik değişiklikler yapabilir.  
+
+-------------------------------------------------
+OTOMATİK GELEN PARAMETRELER  
+-------------------------------------------------
+Aşağıdaki değişkenler, her USERCODE fonksiyonuna otomatik olarak gönderilir.  
+Kullanıcı, bu bilgileri doğrudan fonksiyon içinde kullanabilir.
+
+- **dataBus** : Tüm sistem verilerini (tabloları) içerir.  
+  `_dataBus` fonksiyonları kullanılarak bu verilere erişim ve işlem yapılabilir.  
+
+- **page** : Mevcut sayfanın meta bilgisini içerir.  
+  `_page` veya `_component` fonksiyonları ile sayfa veya component üzerinde işlem yapılabilir.  
+
+- **component** : EVENT’in çalıştığı component meta bilgisidir.  
+  Bu component üzerinde alanlara erişim veya düzenleme yapılabilir.  
+
+- **element** : EVENT’in bağlı olduğu element meta bilgisidir.  
+  Örneğin tıklanan bir butonu disable etmek için kullanılabilir.  
+
+- **data** : Component içinde girilen tüm form verilerini içerir.  
+  Element isimleri üzerinden erişim yapılabilir. (Örnek: `data.NO`, `data.ADI`)  
+
+- **event** : Tetiklenen event’e ait bilgileri içerir.  
+  Bu sayede hangi event’in çalıştığına göre işlem yapılabilir.  
+
+-------------------------------------------------
+FONKSİYON TANIMI (JSON ÖRNEĞİ)  
+-------------------------------------------------
+{
+  "NAME": "ucretCarp",
+  "PARAMS": "dataBus, oran",
+  "DESC": "Zam fonksiyonu",
+  "CODE": "
+    const persData = _dataBus.getTable(dataBus, 'PERS');
+    persData.forEach((prs) => {
+      prs.UCRET = prs.UCRET * oran;
+    });
+    _dataBus.setTable(dataBus, 'PERS', persData);
+  "
+}
+
+-------------------------------------------------
+FONKSİYON KULLANIMI (EVENTS ÜZERİNDEN)  
+-------------------------------------------------
+{
+  "EVENTS": [
+    {
+      "ACTION": "Load",
+      "EVENT": "USERCODE",
+      "CODE": "ucretCarp(dataBus, 1.2)"
+    }
+  ]
+}
+
+Yukarıdaki örnekte, sayfa yüklendiğinde `ucretCarp` fonksiyonu çağrılır  
+ve tüm personel ücretleri %20 oranında artırılır.  
+
+-------------------------------------------------
+SİSTEMSEL AÇIKLAMA  
+-------------------------------------------------
+- Kullanıcı fonksiyonları, JSON-R ortamında **Fonksiyon Kütüphanesi** altında tutulabilir.  
+- Fonksiyonlar hem global hem de sayfa bazında tanımlanabilir.  
+- Kodun çalıştığı anda otomatik olarak sistem parametreleri (dataBus, page, component vb.) gönderilir.  
+- Fonksiyonlar, buton, sayfa yükleme (Load), seçim değişikliği (onChange) gibi event’lerle tetiklenebilir.  
+
+-------------------------------------------------
+KULLANIM NOTLARI  
+-------------------------------------------------
+- Fonksiyon isimleri (**NAME**) benzersiz olmalıdır.  
+- Fonksiyonlar JavaScript standartlarıyla uyumlu olmalıdır.  
+- `dataBus` üzerinden veri manipülasyonu yapılırken, tablo isimleri doğru verilmelidir.  
+- Event içinde çağrılan fonksiyon, tanımlandığı isimle birebir eşleşmelidir.  
+- `CODE` içinde syntax hatası olması durumunda sistem uyarı verir ancak çalışmayı durdurmaz.  
+- Gerektiğinde `_page`, `_component`, `_dataBus` fonksiyon grupları birlikte kullanılabilir.  
+
+-------------------------------------------------
+ÖZET  
+-------------------------------------------------
+**Kullanıcı Fonksiyon İşlemleri**, JSON-R sisteminde Low-Code destekli dinamik davranış kazandırma mekanizmasıdır.  
+Veriye, sayfaya veya bileşenlere doğrudan erişim sağlar.  
+Bu yapı sayesinde sistem, geliştiriciye esnek, hızlı ve modüler bir çalışma imkânı sunar.
+
+
+------------------------------------------------------------------------------------------------
+
+## 10. ELEMENTLER
+
+### 10.1 LABEL    
+
+**Tanım:** Sayfada metin göstermek için kullanılan alan. MUI kütüphanesindeki Typography kullanılır.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"LABEL",
+  "NAME":"LABEL65779",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1,"INITVALUE":"Etiket"},
+  "PROPS":{
+    "variant":"h1",
+    "color":"primary",
+    "align":"center",
+    "className":"CL1 CL2",
+    "noWrap":true,
+    "gutterBottom":true
+  },
+  "STYLE":"STY1",
+  "DESCRIPTION":"Başlık bilgisi",
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (LABEL) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir (opsiyonel) |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`). `INITVALUE` başlangıç metni |
+| PROPS       | MUI Typography props örnekleri: <br>- variant → h1, h2, body1 vb.<br>- color → primary, secondary, textPrimary vb.<br>- align → left, center, right, justify<br>- className → CSS sınıf isimleri<br>- noWrap → true/false<br>- gutterBottom → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| EVENTS      | Kullanıcı etkileşimleri (onClick vb.). CODE → başarılı işlem, ERROR → hata durumu |
+
+#### Kullanım Mantığı
+
+1. LABEL elementi statik veya dinamik metin göstermek için kullanılır.  
+2. PARAMS ile alanın sayfa üzerindeki konumu, boyutu ve başlangıç metni (`INITVALUE`) ayarlanır.  
+3. PROPS ile görünüm kontrol edilir; Typography variant, renk ve hizalama ayarlanabilir.  
+4. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: Başlık**
+```json
+{
+  "TYPE":"LABEL",
+  "NAME":"LBL_TITLE",
+  "PARAMS":{"x":0,"y":0,"w":6,"h":1,"INITVALUE":"Hoşgeldiniz"},
+  "PROPS":{"variant":"h2","color":"primary","align":"center","className":"CL1 CL2","noWrap":true,"gutterBottom":true},
+  "DESCRIPTION":"Sayfa başlığı",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Alt Başlık**
+```json
+{
+  "TYPE":"LABEL",
+  "NAME":"LBL_SUBTITLE",
+  "PARAMS":{"x":0,"y":1,"w":6,"h":1,"INITVALUE":"Lütfen bilgilerinizi girin"},
+  "PROPS":{"variant":"subtitle1","color":"textSecondary","align":"left","className":"CL1 CL2","noWrap":"false","gutterBottom":true},
+  "DESCRIPTION":"Form alt başlığı",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Açıklama Metni**
+```json
+{
+  "TYPE":"LABEL",
+  "NAME":"LBL_INFO",
+  "PARAMS":{"x":0,"y":2,"w":6,"h":1,"INITVALUE":"Bu alan zorunludur"},
+  "PROPS":{"variant":"body2","color":"error","align":"right","className":"CL1 CL2","noWrap":"false","gutterBottom":"false"},
+  "DESCRIPTION":"Bilgilendirme metni",
+  "EVENTS":[]
+}
+```
+
+
+### 10.2 INPUTTEXT    
+
+**Tanım:** Tek satırlık metin girişi için kullanılan alan.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTTEXT",
+  "NAME":"FLD",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1,"INITVALUE":"Açılış değeri"},
+  "PROPS":{
+    "label":"Etiket",
+    "className":"CL1 CL2 CL3",
+    "type":"text",
+    "size":"small",
+    "placeholder":"Açıklama",
+    "helperText":"Form bilgisi",
+    "disabled":true,
+    "fullWidth":true
+  },
+  "STYLE":"STY01",
+  "DESCRIPTION":"Alan girişi",
+  "SXPROPS":{"border":"6","borderColor":"#000000","color":"#3253a7","background-color":"#d7edca"},
+  "EVENTS":[
+    {"ACTION":"onClick","EVENT":"USERCODE","LABEL":"Mesaj verme","CODE":"alert('Kayıt Yapıldı')","ERROR":"alert('Hata')"}
+  ]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTTEXT) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`). `INITVALUE` başlangıç değeri |
+| PROPS       | MUI TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- type → text, number, password vb.<br>- size → small, medium<br>- placeholder → Alan içi açıklama<br>- helperText → Yardım metni<br>- disabled → true/false<br>- fullWidth → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| SXPROPS     | Stil detayları: border, borderColor, color, background-color vb. |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.). CODE → başarılı işlem, ERROR → hata durumu |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı veri girişi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu, boyutu ve başlangıç değeri (`INITVALUE`) ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir. Örneğin `size`, `placeholder`, `helperText` gibi.  
+4. SXPROPS ile stil detayları (`borderColor`, `background-color`, `color`) verilebilir.  
+5. EVENTS ile kullanıcı etkileşimleri yakalanabilir. Örneğin `onClick` ile mesaj gösterme veya hata mesajı tetiklenebilir.  
+
+#### Örnek MUI TextField Prop Alternatifleri
+
+| Prop          | Örnek Değerler / Açıklama |
+|---------------|---------------------------|
+| type          | text, number, password, email, tel |
+| size          | small, medium |
+| fullWidth     | true, false |
+| disabled      | true, false |
+| placeholder   | Metin açıklaması |
+| helperText    | Yardımcı metin |
+| label         | Alan etiketi |
+| className     | CSS sınıf isimleri |
+
+#### Basit Örnekler
+
+**Örnek 1: Ad Soyad Alanı**
+```json
+{
+  "TYPE":"INPUTTEXT",
+  "NAME":"ADSOYAD",
+  "PARAMS":{"x":0,"y":0,"w":6,"h":1,"INITVALUE":""},
+  "PROPS":{"label":"Ad Soyad","type":"text","size":"small","placeholder":"Adınızı ve Soyadınızı girin","fullWidth":true},
+  "DESCRIPTION":"Kullanıcı adı girişi"
+}
+```
+
+**Örnek 2: Telefon Numarası Alanı**
+```json
+{
+  "TYPE":"INPUTTEXT",
+  "NAME":"TELEFON",
+  "PARAMS":{"x":0,"y":1,"w":4,"h":1,"INITVALUE":""},
+  "PROPS":{"label":"Telefon","type":"tel","size":"small","placeholder":"+90 5XXXXXXXXX","fullWidth":true},
+  "DESCRIPTION":"Kullanıcı telefon numarası"
+}
+```
+
+**Örnek 3: E-posta Alanı**
+```json
+{
+  "TYPE":"INPUTTEXT",
+  "NAME":"EMAIL",
+  "PARAMS":{"x":0,"y":2,"w":6,"h":1,"INITVALUE":""},
+  "PROPS":{"label":"E-posta","type":"email","size":"small","placeholder":"example@mail.com","fullWidth":true},
+  "DESCRIPTION":"Kullanıcı e-posta adresi"
+}
+```
+### 10.3 INPUTNUMBER    
+
+**Tanım:** Sayısal değer girişi için kullanılan alan. Tek satırlık giriş sağlar.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTNUMBER",
+  "NAME":"UCRET",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1,"INITVALUE":"1000"},
+  "PROPS":{
+    "label":"Etiket",
+    "className":"CL1 CL2 CL3",
+    "size":"small",
+    "placeholder":"Ücret",
+    "helperText":"Ücret bilgisi",
+    "disabled":true,
+    "fullWidth":true
+  },
+  "STYLE":"STY01",
+  "DESCRIPTION":"Ücret girişi",
+  "SXPROPS":{"color":"#3253a7"},
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTNUMBER) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`). `INITVALUE` başlangıç değeri |
+| PROPS       | MUI TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- size → small, medium<br>- placeholder → Alan içi açıklama<br>- helperText → Yardım metni<br>- disabled → true/false<br>- fullWidth → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| SXPROPS     | Stil detayları: color, background-color vb. |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.). CODE → başarılı işlem, ERROR → hata durumu |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı sayısal değer girişi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu, boyutu ve başlangıç değeri (`INITVALUE`) ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir; örneğin `size`, `placeholder`, `helperText` gibi.  
+4. SXPROPS ile stil detayları (`color`, `background-color`) verilebilir.  
+5. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: Maaş Girişi**
+```json
+{
+  "TYPE":"INPUTNUMBER",
+  "NAME":"MAAS",
+  "PARAMS":{"x":0,"y":0,"w":3,"h":1,"INITVALUE":"5000"},
+  "PROPS":{"label":"Maaş","size":"small","placeholder":"Maaş girin","helperText":"Aylık maaş bilgisi","fullWidth":true},
+  "DESCRIPTION":"Çalışan maaş bilgisi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Ürün Fiyatı**
+```json
+{
+  "TYPE":"INPUTNUMBER",
+  "NAME":"URUN_FIYAT",
+  "PARAMS":{"x":0,"y":1,"w":3,"h":1,"INITVALUE":"150"},
+  "PROPS":{"label":"Ürün Fiyatı","size":"small","placeholder":"Fiyat girin","helperText":"Ürün satış fiyatı","fullWidth":true},
+  "DESCRIPTION":"Ürün fiyat bilgisi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Stok Adedi**
+```json
+{
+  "TYPE":"INPUTNUMBER",
+  "NAME":"STOK",
+  "PARAMS":{"x":0,"y":2,"w":2,"h":1,"INITVALUE":"20"},
+  "PROPS":{"label":"Stok Adedi","size":"small","placeholder":"Stok sayısı","helperText":"Kalan ürün adedi","fullWidth":true},
+  "DESCRIPTION":"Stok girişi",
+  "EVENTS":[]
+}
+```
+
+### 10.4 INPUTPASSWORD    
+
+**Tanım:** Şifre veya gizli veri girişi için kullanılan alan. Karakterler gizlenir.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTPASSWORD",
+  "NAME":"UCRET",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1},
+  "PROPS":{
+    "label":"Şifre",
+    "className":"CL1 CL2 CL3",
+    "size":"small",
+    "placeholder":"",
+    "helperText":"6 RAKAMLI ŞİFRENİZİ GİRİNİZ",
+    "disabled":true,
+    "fullWidth":true
+  },
+  "STYLE":"STY01",
+  "DESCRIPTION":"ŞİFRE girişi",
+  "SXPROPS":{"color":"#ff53a7"},
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTPASSWORD) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`) |
+| PROPS       | MUI TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- size → small, medium<br>- placeholder → Alan içi açıklama<br>- helperText → Yardım metni<br>- disabled → true/false<br>- fullWidth → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| SXPROPS     | Stil detayları: color, background-color vb. |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.). CODE → başarılı işlem, ERROR → hata durumu |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı şifre veya gizli veri girişi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu ve boyutu ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir; örneğin `size`, `placeholder`, `helperText` gibi.  
+4. SXPROPS ile stil detayları (`color`, `background-color`) verilebilir.  
+5. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: Kullanıcı Şifresi**
+```json
+{
+  "TYPE":"INPUTPASSWORD",
+  "NAME":"KULLANICI_SIFRE",
+  "PARAMS":{"x":0,"y":0,"w":3,"h":1},
+  "PROPS":{"label":"Şifre","size":"small","helperText":"Lütfen şifrenizi girin","fullWidth":true},
+  "DESCRIPTION":"Kullanıcı şifresi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: PIN Girişi**
+```json
+{
+  "TYPE":"INPUTPASSWORD",
+  "NAME":"PIN_KODU",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1},
+  "PROPS":{"label":"PIN","size":"small","helperText":"4 haneli PIN kodu","fullWidth":true},
+  "DESCRIPTION":"PIN kodu girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Yönetici Şifresi**
+```json
+{
+  "TYPE":"INPUTPASSWORD",
+  "NAME":"ADMIN_PASS",
+  "PARAMS":{"x":0,"y":2,"w":3,"h":1},
+  "PROPS":{"label":"Admin Şifre","size":"small","helperText":"Yönetici şifresini giriniz","fullWidth":true},
+  "DESCRIPTION":"Yönetici şifresi girişi",
+  "EVENTS":[]
+}
+```
+
+### 10.5 INPUTAREA    
+
+**Tanım:** Çok satırlı metin girişi için kullanılan alan. Kullanıcı uzun açıklama veya not girebilir.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTAREA",
+  "NAME":"INPUTAREA18452",
+  "PARAMS":{"x":0,"y":2,"w":2,"h":1,"INITVALUE":"Örnek"},
+  "PROPS":{"label":"Area","className":"CL5 CL8","rows":"3","minRows":"3","maxRows":"6"},
+  "STYLE":"area",
+  "DESCRIPTION":"Örnek girişi için",
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTAREA) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`). `INITVALUE` başlangıç değeri |
+| PROPS       | MUI TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- rows → Görüntülenen satır sayısı<br>- minRows → Minimum satır sayısı<br>- maxRows → Maksimum satır sayısı |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı çok satırlı veri girişi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu, boyutu ve başlangıç değeri (`INITVALUE`) ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir; örneğin `rows`, `minRows`, `maxRows` gibi.  
+4. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: Açıklama Alanı**
+```json
+{
+  "TYPE":"INPUTAREA",
+  "NAME":"ACIKLAMA",
+  "PARAMS":{"x":0,"y":0,"w":4,"h":2,"INITVALUE":""},
+  "PROPS":{"label":"Açıklama","rows":"3","minRows":"3","maxRows":"5"},
+  "DESCRIPTION":"Açıklama girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Not Alanı**
+```json
+{
+  "TYPE":"INPUTAREA",
+  "NAME":"NOT_ALANI",
+  "PARAMS":{"x":0,"y":1,"w":4,"h":2,"INITVALUE":""},
+  "PROPS":{"label":"Not","rows":"4","minRows":"4","maxRows":"6"},
+  "DESCRIPTION":"Kısa not girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Yorum Alanı**
+```json
+{
+  "TYPE":"INPUTAREA",
+  "NAME":"YORUM",
+  "PARAMS":{"x":0,"y":2,"w":4,"h":3,"INITVALUE":""},
+  "PROPS":{"label":"Yorum","rows":"3","minRows":"3","maxRows":"6"},
+  "DESCRIPTION":"Kullanıcı yorum girişi",
+  "EVENTS":[]
+}
+```
+### 10.6 INPUTDATE    
+
+**Tanım:** Tarih seçimi için kullanılan alan. Kullanıcı takvimden veya manuel olarak tarih girebilir.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTDATE",
+  "NAME":"TARIH",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1},
+  "PROPS":{
+    "label":"Tarih",
+    "className":"CL1 CL2 CL3",
+    "size":"small",
+    "placeholder":"",
+    "helperText":"Tarih giriniz",
+    "disabled":true,
+    "fullWidth":true
+  },
+  "STYLE":"STY01",
+  "DESCRIPTION":"Kayıt tarih girişi",
+  "SXPROPS":{"color":"#ff53a7"},
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTDATE) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`) |
+| PROPS       | MUI DatePicker veya TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- size → small, medium<br>- placeholder → Alan içi açıklama<br>- helperText → Yardım metni<br>- disabled → true/false<br>- fullWidth → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| SXPROPS     | Stil detayları (color vb.) |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı tarih seçimi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu ve boyutu ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir; örneğin `size`, `helperText` gibi.  
+4. SXPROPS ile stil detayları verilebilir.  
+5. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: Doğum Tarihi**
+```json
+{
+  "TYPE":"INPUTDATE",
+  "NAME":"DOGUM_TARIHI",
+  "PARAMS":{"x":0,"y":0,"w":3,"h":1},
+  "PROPS":{"label":"Doğum Tarihi","size":"small","helperText":"Doğum tarihinizi giriniz"},
+  "DESCRIPTION":"Kullanıcı doğum tarihi girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Kayıt Tarihi**
+```json
+{
+  "TYPE":"INPUTDATE",
+  "NAME":"KAYIT_TARIHI",
+  "PARAMS":{"x":0,"y":1,"w":3,"h":1},
+  "PROPS":{"label":"Kayıt Tarihi","size":"small","helperText":"Kayıt tarihini giriniz"},
+  "DESCRIPTION":"Kayıt tarihi girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: İşe Başlama Tarihi**
+```json
+{
+  "TYPE":"INPUTDATE",
+  "NAME":"ISE_BASLAMA",
+  "PARAMS":{"x":0,"y":2,"w":3,"h":1},
+  "PROPS":{"label":"İşe Başlama","size":"small","helperText":"İşe başlama tarihini giriniz"},
+  "DESCRIPTION":"İşe başlama tarihi girişi",
+  "EVENTS":[]
+}
+```
+
+### 10.7 INPUTDATETIME    
+
+**Tanım:** Tarih ve saat seçimi için kullanılan alan. Kullanıcı takvim ve saat picker ile veya manuel olarak tarih-saat girebilir.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTDATETIME",
+  "NAME":"ZAMAN",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1},
+  "PROPS":{
+    "label":"İşlem Zamanı",
+    "className":"CL1 CL2 CL3",
+    "size":"small",
+    "placeholder":"",
+    "helperText":"İşlem zamanı giriniz",
+    "disabled":false,
+    "fullWidth":true
+  },
+  "STYLE":"STY01",
+  "DESCRIPTION":"zaman girişi",
+  "SXPROPS":{"color":"#ff53a7"},
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTDATETIME) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`) |
+| PROPS       | MUI DateTimePicker veya TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- size → small, medium<br>- placeholder → Alan içi açıklama<br>- helperText → Yardım metni<br>- disabled → true/false<br>- fullWidth → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| SXPROPS     | Stil detayları (color vb.) |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı tarih-saat seçimi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu ve boyutu ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir; örneğin `size`, `helperText` gibi.  
+4. SXPROPS ile stil detayları verilebilir.  
+5. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: İşlem Zamanı**
+```json
+{
+  "TYPE":"INPUTDATETIME",
+  "NAME":"ISLEM_ZAMANI",
+  "PARAMS":{"x":0,"y":0,"w":3,"h":1},
+  "PROPS":{"label":"İşlem Zamanı","size":"small","helperText":"İşlem tarih ve saatini giriniz"},
+  "DESCRIPTION":"İşlem zamanı girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Randevu Tarih-Saat**
+```json
+{
+  "TYPE":"INPUTDATETIME",
+  "NAME":"RANDEVU",
+  "PARAMS":{"x":0,"y":1,"w":3,"h":1},
+  "PROPS":{"label":"Randevu","size":"small","helperText":"Randevu tarih ve saatini giriniz"},
+  "DESCRIPTION":"Randevu zamanı girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Teslimat Tarih-Saat**
+```json
+{
+  "TYPE":"INPUTDATETIME",
+  "NAME":"TESLIMAT",
+  "PARAMS":{"x":0,"y":2,"w":3,"h":1},
+  "PROPS":{"label":"Teslimat","size":"small","helperText":"Teslimat tarih ve saatini giriniz"},
+  "DESCRIPTION":"Teslimat zamanı girişi",
+  "EVENTS":[]
+}
+```
+### 10.8 INPUTTIME    
+
+**Tanım:** Sadece saat ve dakika seçimi için kullanılan alan. Kullanıcı manuel veya saat picker ile giriş yapabilir.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTTIME",
+  "NAME":"ZAMAN",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1},
+  "PROPS":{
+    "label":"İşlem Zamanı",
+    "className":"CL1 CL2 CL3",
+    "size":"small",
+    "placeholder":"",
+    "helperText":"İşlem zamanı giriniz",
+    "disabled":false,
+    "fullWidth":true
+  },
+  "STYLE":"STY01",
+  "DESCRIPTION":"zaman girişi",
+  "SXPROPS":{"color":"#ff53a7"},
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTTIME) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`) |
+| PROPS       | MUI TimePicker veya TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- size → small, medium<br>- placeholder → Alan içi açıklama<br>- helperText → Yardım metni<br>- disabled → true/false<br>- fullWidth → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| SXPROPS     | Stil detayları (color vb.) |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı saat seçimi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu ve boyutu ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir; örneğin `size`, `helperText` gibi.  
+4. SXPROPS ile stil detayları verilebilir.  
+5. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: İşlem Saati**
+```json
+{
+  "TYPE":"INPUTTIME",
+  "NAME":"ISLEM_SAATI",
+  "PARAMS":{"x":0,"y":0,"w":3,"h":1},
+  "PROPS":{"label":"İşlem Saati","size":"small","helperText":"İşlem saatini giriniz"},
+  "DESCRIPTION":"İşlem saati girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Randevu Saati**
+```json
+{
+  "TYPE":"INPUTTIME",
+  "NAME":"RANDEVU_SAATI",
+  "PARAMS":{"x":0,"y":1,"w":3,"h":1},
+  "PROPS":{"label":"Randevu","size":"small","helperText":"Randevu saatini giriniz"},
+  "DESCRIPTION":"Randevu saati girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Teslimat Saati**
+```json
+{
+  "TYPE":"INPUTTIME",
+  "NAME":"TESLIMAT_SAATI",
+  "PARAMS":{"x":0,"y":2,"w":3,"h":1},
+  "PROPS":{"label":"Teslimat","size":"small","helperText":"Teslimat saatini giriniz"},
+  "DESCRIPTION":"Teslimat saati girişi",
+  "EVENTS":[]
+}
+```
+### 10.9 INPUTDATEMONTH    
+
+**Tanım:** Yıl ve ay seçimi için kullanılan alan. Kullanıcı manuel veya month picker ile giriş yapabilir.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTDATEMONTH",
+  "NAME":"FLD",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1},
+  "PROPS":{
+    "label":"İşlem Ay",
+    "className":"CL1 CL2 CL3",
+    "size":"small",
+    "placeholder":"",
+    "helperText":"İşlem yapılan ayı seçiniz",
+    "disabled":false,
+    "fullWidth":true
+  },
+  "STYLE":"STY01",
+  "DESCRIPTION":"Ay girişi",
+  "SXPROPS":{"color":"#ff53a7"},
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTDATEMONTH) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`) |
+| PROPS       | MUI MonthPicker veya TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- size → small, medium<br>- placeholder → Alan içi açıklama<br>- helperText → Yardım metni<br>- disabled → true/false<br>- fullWidth → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| SXPROPS     | Stil detayları (color vb.) |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı ay seçimi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu ve boyutu ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir; örneğin `size`, `helperText` gibi.  
+4. SXPROPS ile stil detayları verilebilir.  
+5. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: İşlem Ayı**
+```json
+{
+  "TYPE":"INPUTDATEMONTH",
+  "NAME":"ISLEM_AYI",
+  "PARAMS":{"x":0,"y":0,"w":3,"h":1},
+  "PROPS":{"label":"İşlem Ayı","size":"small","helperText":"İşlem ayını seçiniz"},
+  "DESCRIPTION":"İşlem ayı girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Fatura Ayı**
+```json
+{
+  "TYPE":"INPUTDATEMONTH",
+  "NAME":"FATURA_AYI",
+  "PARAMS":{"x":0,"y":1,"w":3,"h":1},
+  "PROPS":{"label":"Fatura Ayı","size":"small","helperText":"Fatura ayını seçiniz"},
+  "DESCRIPTION":"Fatura ayı girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Rapor Ayı**
+```json
+{
+  "TYPE":"INPUTDATEMONTH",
+  "NAME":"RAPOR_AYI",
+  "PARAMS":{"x":0,"y":2,"w":3,"h":1},
+  "PROPS":{"label":"Rapor Ayı","size":"small","helperText":"Rapor ayını seçiniz"},
+  "DESCRIPTION":"Rapor ayı girişi",
+  "EVENTS":[]
+}
+```
+
+### 10.10 INPUTDATEWEEK    
+
+**Tanım:** Yıl ve hafta seçimi için kullanılan alan. Kullanıcı manuel veya week picker ile giriş yapabilir.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"INPUTDATEWEEK",
+  "NAME":"FLD",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1},
+  "PROPS":{
+    "label":"Hafta",
+    "className":"CL1 CL2 CL3",
+    "size":"small",
+    "placeholder":"",
+    "helperText":"Çalışılan hafta seçiniz",
+    "disabled":false,
+    "fullWidth":true
+  },
+  "STYLE":"STY01",
+  "DESCRIPTION":"hafta girişi",
+  "SXPROPS":{"color":"#ff53a7"},
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (INPUTDATEWEEK) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`) |
+| PROPS       | MUI WeekPicker veya TextField props örnekleri: <br>- label → Alan etiketi<br>- className → CSS sınıf isimleri<br>- size → small, medium<br>- placeholder → Alan içi açıklama<br>- helperText → Yardım metni<br>- disabled → true/false<br>- fullWidth → true/false |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| SXPROPS     | Stil detayları (color vb.) |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı hafta seçimi yaptığında, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu ve boyutu ayarlanır.  
+3. PROPS ile görünüm ve davranış kontrol edilir; örneğin `size`, `helperText` gibi.  
+4. SXPROPS ile stil detayları verilebilir.  
+5. EVENTS ile kullanıcı etkileşimleri yakalanabilir (opsiyonel).  
+
+#### Basit Örnekler
+
+**Örnek 1: Çalışma Haftası**
+```json
+{
+  "TYPE":"INPUTDATEWEEK",
+  "NAME":"CALISMA_HAFTA",
+  "PARAMS":{"x":0,"y":0,"w":3,"h":1},
+  "PROPS":{"label":"Çalışma Haftası","size":"small","helperText":"Çalışılan haftayı seçiniz"},
+  "DESCRIPTION":"Çalışma haftası girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Fatura Haftası**
+```json
+{
+  "TYPE":"INPUTDATEWEEK",
+  "NAME":"FATURA_HAFTA",
+  "PARAMS":{"x":0,"y":1,"w":3,"h":1},
+  "PROPS":{"label":"Fatura Haftası","size":"small","helperText":"Fatura haftasını seçiniz"},
+  "DESCRIPTION":"Fatura haftası girişi",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Rapor Haftası**
+```json
+{
+  "TYPE":"INPUTDATEWEEK",
+  "NAME":"RAPOR_HAFTA",
+  "PARAMS":{"x":0,"y":2,"w":3,"h":1},
+  "PROPS":{"label":"Rapor Haftası","size":"small","helperText":"Rapor haftasını seçiniz"},
+  "DESCRIPTION":"Rapor haftası girişi",
+  "EVENTS":[]
+}
+```
+
+### 10.11 RATING    
+
+**Tanım:** Kullanıcıların bir değer aralığında puan vermesi için kullanılan alan.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"RATING",
+  "NAME":"RATING42595",
+  "PARAMS":{"x":0,"y":5,"w":2,"h":1,"INITVALUE":"3"},
+  "PROPS":{"label":"Puan","max":10,"precision":0.5},
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (RATING) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`). `INITVALUE` başlangıç değeri |
+| PROPS       | MUI Rating props örnekleri: <br>- label → Alan etiketi<br>- max → Maksimum değer<br>- precision → Aralık hassasiyeti |
+| EVENTS      | Kullanıcı etkileşimleri (onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı puan verdiğinde, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu, boyutu ve başlangıç değeri (`INITVALUE`) ayarlanır.  
+3. PROPS ile maksimum puan (`max`) ve hassasiyet (`precision`) belirlenir.  
+4. EVENTS ile kullanıcı etkileşimleri yakalanabilir.  
+
+#### Basit Örnekler
+
+**Örnek 1: Ürün Puanı**
+```json
+{
+  "TYPE":"RATING",
+  "NAME":"URUN_PUAN",
+  "PARAMS":{"x":0,"y":0,"w":3,"h":1,"INITVALUE":"4"},
+  "PROPS":{"label":"Ürün Puanı","max":5,"precision":1},
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Hizmet Puanı**
+```json
+{
+  "TYPE":"RATING",
+  "NAME":"HIZMET_PUAN",
+  "PARAMS":{"x":0,"y":1,"w":3,"h":1,"INITVALUE":"7"},
+  "PROPS":{"label":"Hizmet Puanı","max":10,"precision":0.5},
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Genel Memnuniyet**
+```json
+{
+  "TYPE":"RATING",
+  "NAME":"MEMNUNIYET_PUAN",
+  "PARAMS":{"x":0,"y":2,"w":3,"h":1,"INITVALUE":"5"},
+  "PROPS":{"label":"Genel Memnuniyet","max":10,"precision":1},
+  "EVENTS":[]
+}
+```
+
+### 10.12 SWITCH    
+
+**Tanım:** Açma/kapama durumu için kullanılan toggle (anahtar) alanı.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"SWITCH",
+  "NAME":"SWITCH24100",
+  "PARAMS":{"x":0,"y":6,"w":2,"h":1},
+  "STYLE":"STY",
+  "PROPS":{"className":"CL"},
+  "DESCRIPTION":"onay",
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (SWITCH) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`) |
+| STYLE       | Önceden tanımlı stil ismi |
+| PROPS       | MUI Switch props örnekleri: <br>- className → CSS sınıf isimleri |
+| DESCRIPTION | Alan açıklaması |
+| EVENTS      | Kullanıcı etkileşimleri (onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. Kullanıcı switch durumunu değiştirdiğinde, NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+2. PARAMS ile alanın sayfa üzerindeki konumu ve boyutu ayarlanır.  
+3. PROPS ile görünüm kontrol edilir (className, color vb.).  
+4. EVENTS ile kullanıcı etkileşimleri yakalanabilir.  
+
+#### Basit Örnekler
+
+**Örnek 1: Aktivasyon Durumu**
+```json
+{
+  "TYPE":"SWITCH",
+  "NAME":"AKTIF_MI",
+  "PARAMS":{"x":0,"y":0,"w":2,"h":1},
+  "STYLE":"STY01",
+  "PROPS":{"className":"CL1"},
+  "DESCRIPTION":"Aktiflik durumu",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Bildirim Aç/Kapa**
+```json
+{
+  "TYPE":"SWITCH",
+  "NAME":"BILDIRIM",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1},
+  "STYLE":"STY02",
+  "PROPS":{"className":"CL2"},
+  "DESCRIPTION":"Bildirim onay",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Özel Mod Seçimi**
+```json
+{
+  "TYPE":"SWITCH",
+  "NAME":"OZEL_MOD",
+  "PARAMS":{"x":0,"y":2,"w":2,"h":1},
+  "STYLE":"STY03",
+  "PROPS":{"className":"CL3"},
+  "DESCRIPTION":"Özel mod aktif/pasif",
+  "EVENTS":[]
+}
+```
+
+### 10.13 DROPDOWN    
+
+**Tanım:** Önceden tanımlı seçenekler arasından seçim yapılabilen alan. Seçenekler JSON içinde veya dataBus tablosundan alınabilir.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"DROPDOWN",
+  "NAME":"DROPDOWN1",
+  "PARAMS":{"x":0,"y":0,"w":2,"h":1,"INITVALUE":"Evet","TEXTFIELDPROPS":{"label":"Seçim"},"INITOPTIONS":"Evet,Hayır"},
+  "STYLE":"ST",
+  "PROPS":{"className":"CL1"},
+  "DESCRIPTION":"Basit kullanım",
+  "EVENTS":[]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (DROPDOWN) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`), başlangıç değeri (`INITVALUE`) |
+| TEXTFIELDPROPS | MUI TextField props örnekleri: label, placeholder vb. |
+| INITOPTIONS | Seçenekler (JSON string formatında veya "KOD:DEĞER" formatında) |
+| DATASOURCE  | Seçeneklerin dataBus tablosundan alınması için tablo adı |
+| FIELD       | Tablo alan adı veya alan adları ("," ile ayrılmış) |
+| PROPS       | MUI Autocomplete props örnekleri: className, multiple, text input vb. |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| EVENTS      | Kullanıcı etkileşimleri (onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. INITOPTIONS ile JSON içinde sabit seçenekler verilebilir.  
+2. DATASOURCE ve FIELD ile dataBus tablosundan dinamik seçenekler alınabilir.  
+3. PROPS.multiple true ise çoklu seçim yapılabilir.  
+4. PARAMS.TEXT = true ise kullanıcı seçenekler dışında veri girebilir.  
+5. NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+
+#### Örnekler
+
+**Örnek 1: Basit kullanım**
+```json
+{
+  "TYPE":"DROPDOWN",
+  "NAME":"DROPDOWN1",
+  "PARAMS":{"x":0,"y":0,"w":2,"h":1,"INITVALUE":"Evet","TEXTFIELDPROPS":{"label":"Seçim"},"INITOPTIONS":"Evet,Hayır"},
+  "STYLE":"ST",
+  "PROPS":{"className":"CL1"},
+  "DESCRIPTION":"Basit kullanım",
+  "EVENTS":[]
+}
+```
+
+**Örnek 2: Kod ile basit kullanım**
+```json
+{
+  "TYPE":"DROPDOWN",
+  "NAME":"DROPDOWN2",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1,"INITVALUE":"E","TEXTFIELDPROPS":{"label":"Seçim"},"INITOPTIONS":"E:Evet,H:Hayır"},
+  "STYLE":"ST",
+  "PROPS":{"className":"CL1"},
+  "DESCRIPTION":"Kod ile basit kullanım",
+  "EVENTS":[]
+}
+```
+
+**Örnek 3: Çoklu seçim**
+```json
+{
+  "TYPE":"DROPDOWN",
+  "NAME":"DROPDOWN3",
+  "PARAMS":{"x":0,"y":2,"w":2,"h":1,"TEXTFIELDPROPS":{"label":"Seçim"},"INITOPTIONS":"İstanbul,Ankara,İzmir,Adana","CHECKBOX":true},
+  "STYLE":"ST",
+  "PROPS":{"className":"CL1","multiple":true},
+  "DESCRIPTION":"Seçim kutusu ve çoklu seçim",
+  "EVENTS":[]
+}
+```
+
+**Örnek 4: Seçenekler dışı veri girişi**
+```json
+{
+  "TYPE":"DROPDOWN",
+  "NAME":"DROPDOWN4",
+  "PARAMS":{"x":0,"y":3,"w":2,"h":1,"TEXTFIELDPROPS":{"label":"Seçim"},"INITOPTIONS":"İstanbul,Ankara,İzmir,Adana","TEXT":"true"},
+  "STYLE":"ST",
+  "PROPS":{"className":"CL1"},
+  "DESCRIPTION":"Seçenekler dışı veri giriş imkanı",
+  "EVENTS":[]
+}
+```
+
+**Örnek 5: dataBus tablosundan seçim**
+```json
+{
+  "TYPE":"DROPDOWN",
+  "NAME":"DROPDOWN5",
+  "PARAMS":{"x":0,"y":4,"w":2,"h":1,"TEXTFIELDPROPS":{"label":"Seçim"},"DATASOURCE":"SEHIR","FIELD":"AD"},
+  "STYLE":"ST",
+  "PROPS":{"className":"CL1"},
+  "DESCRIPTION":"dataBus tablosundan seçim",
+  "EVENTS":[]
+}
+```
+
+**Örnek 6: dataBus tablosundan kod ve değer ile seçim**
+```json
+{
+  "TYPE":"DROPDOWN",
+  "NAME":"DROPDOWN6",
+  "PARAMS":{"x":0,"y":5,"w":2,"h":1,"INITVALUE":"06","TEXTFIELDPROPS":{"label":"Seçim"},"DATASOURCE":"SEHIR","FIELD":"PLAKA,AD"},
+  "STYLE":"ST",
+  "PROPS":{"className":"CL1"},
+  "DESCRIPTION":"dataBus tablosundan seçim",
+  "EVENTS":[]
+}
+```
+### 10.14 CHECKBOX    
+
+**Tanım:** Tek veya çoklu seçenekleri işaretlemek için kullanılan alan.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"CHECKBOX",
+  "NAME":"CHECKBOX1",
+  "PARAMS":{"x":0,"y":0,"w":2,"h":1,"INITVALUE":"Onay","INITOPTIONS":"Onay"},
+  "PROPS":{"label":"Onaylama İşlemi","className":"ony"},
+  "STYLE":"ST",
+  "DESCRIPTION":"Basit kullanım"
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (CHECKBOX) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`), başlangıç değeri (`INITVALUE`) |
+| INITOPTIONS | Seçenekler (JSON string formatında veya "KOD:DEĞER") |
+| DATASOURCE  | Seçeneklerin dataBus tablosundan alınması için tablo adı |
+| FIELD       | Tablo alan adı veya alan adları ("," ile ayrılmış) |
+| PROPS       | MUI Checkbox props örnekleri: label, className vb. |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| EVENTS      | Kullanıcı etkileşimleri (onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. INITOPTIONS ile sabit seçenekler verilebilir.  
+2. DATASOURCE ve FIELD ile dataBus tablosundan dinamik seçenekler alınabilir.  
+3. MULTIPLE seçim yapılacaksa, INITVALUE içine birden fazla değer virgülle yazılır.  
+4. NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+
+#### Örnekler
+
+**Örnek 1: Basit kullanım**
+```json
+{
+  "TYPE":"CHECKBOX",
+  "NAME":"CHECKBOX1",
+  "PARAMS":{"x":0,"y":0,"w":2,"h":1,"INITVALUE":"Onay","INITOPTIONS":"Onay"},
+  "PROPS":{"label":"Onaylama İşlemi","className":"ony"},
+  "STYLE":"ST",
+  "DESCRIPTION":"Basit kullanım"
+}
+```
+
+**Örnek 2: Kod ile basit kullanım**
+```json
+{
+  "TYPE":"CHECKBOX",
+  "NAME":"CHECKBOX2",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1,"INITVALUE":"X","INITOPTIONS":"X:Onay"},
+  "PROPS":{"label":"Onaylama İşlemi","className":"ony"},
+  "STYLE":"ST",
+  "DESCRIPTION":"Kod ile basit kullanım"
+}
+```
+
+**Örnek 3: Çoklu seçim**
+```json
+{
+  "TYPE":"CHECKBOX",
+  "NAME":"CHECKBOX3",
+  "PARAMS":{"x":0,"y":2,"w":2,"h":1,"INITVALUE":"34,35","INITOPTIONS":"06:Ankara,34:İstanbul,35:İzmir,01:Adana"},
+  "PROPS":{"label":"Çalışma şehirleri","className":"ony"},
+  "STYLE":"ST",
+  "DESCRIPTION":"Çoklu seçim kullanım"
+}
+```
+
+**Örnek 4: dataBus veri tablosu ile kullanım**
+```json
+{
+  "TYPE":"CHECKBOX",
+  "NAME":"CHECKBOX4",
+  "PARAMS":{"x":0,"y":3,"w":2,"h":1,"DATASOURCE":"SEHIR","FIELD":"PLAKA,AD"},
+  "PROPS":{"label":"Çalışma şehirleri","className":"ony"},
+  "STYLE":"ST",
+  "DESCRIPTION":"dataBus veri tablosu ile kullanım"
+}
+```
+### 10.15 RADIO    
+
+**Tanım:** Kullanıcının tek bir seçenek seçebileceği radyo butonları alanı.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"RADIO",
+  "NAME":"RADIO1",
+  "PARAMS":{"x":0,"y":0,"w":2,"h":1,"INITVALUE":"Evet","INITOPTIONS":"Evet,Hayır"},
+  "PROPS":{"label":"Cevap"},
+  "DESCRIPTION":"Basit kullanım"
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (RADIO) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`), başlangıç değeri (`INITVALUE`) |
+| INITOPTIONS | Seçenekler (JSON string veya "KOD:DEĞER" formatında) |
+| DATASOURCE  | Seçeneklerin dataBus tablosundan alınması için tablo adı |
+| FIELD       | Tablo alan adı veya alan adları ("," ile ayrılmış) |
+| PROPS       | MUI Radio props örnekleri: label, className vb. |
+| STYLE       | Önceden tanımlı stil ismi |
+| DESCRIPTION | Alan açıklaması |
+| EVENTS      | Kullanıcı etkileşimleri (onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. INITOPTIONS ile sabit seçenekler verilebilir.  
+2. DATASOURCE ve FIELD ile dataBus tablosundan dinamik seçenekler alınabilir.  
+3. NAME değeri `_dataBus` tablosunda ilgili alan ile eşleşirse veri otomatik kaydedilir.  
+
+#### Örnekler
+
+**Örnek 1: Basit kullanım**
+```json
+{
+  "TYPE":"RADIO",
+  "NAME":"RADIO1",
+  "PARAMS":{"x":0,"y":0,"w":2,"h":1,"INITVALUE":"Evet","INITOPTIONS":"Evet,Hayır"},
+  "PROPS":{"label":"Cevap"},
+  "DESCRIPTION":"Basit kullanım"
+}
+```
+
+**Örnek 2: Kod ile basit kullanım**
+```json
+{
+  "TYPE":"RADIO",
+  "NAME":"RADIO2",
+  "PARAMS":{"x":0,"y":1,"w":2,"h":1,"INITVALUE":"H","INITOPTIONS":"E:Evet,H:Hayır"},
+  "PROPS":{"label":"Cevap"},
+  "DESCRIPTION":"Kod ile basit kullanım"
+}
+```
+
+**Örnek 3: dataBus tablo ile kullanım**
+```json
+{
+  "TYPE":"RADIO",
+  "NAME":"RADIO3",
+  "PARAMS":{"x":0,"y":2,"w":2,"h":1,"DATASOURCE":"MAINMENU","FIELD":"TEXT"},
+  "PROPS":{"label":"Çalışma şehri"},
+  "DESCRIPTION":"dataBus tablo ile kullanım"
+}
+```
+
+### 10.16 COLORPICKER    
+
+**Tanım:** Kullanıcının renk seçebileceği giriş alanı.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"COLORPICKER",
+  "NAME":"COLORPICKER72391",
+  "PARAMS":{"x":0,"y":3,"w":2,"h":1,"INITVALUE":"#FF0000"},
+  "PROPS":{"label":"Renk","placeholder":"Bir renk seç"},
+  "DESCRIPTION":"Panel rengi"
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (COLORPICKER) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`), başlangıç değeri (`INITVALUE`) |
+| PROPS       | MUI veya JSON-R destekli props: label, placeholder vb. |
+| DESCRIPTION | Alan açıklaması |
+| EVENTS      | Kullanıcı etkileşimleri (onChange vb.) |
+
+#### Kullanım Mantığı
+
+1. INITVALUE ile başlangıç rengi verilebilir (örn: "#FF0000").  
+2. PROPS ile alan etiketi ve açıklama belirlenir.  
+3. Kullanıcı seçim yaptığında NAME değeri `_dataBus` tablosuna kaydedilir.  
+
+#### Örnekler
+
+**Örnek 1: Basit renk seçici**
+```json
+{
+  "TYPE":"COLORPICKER",
+  "NAME":"COLORPICKER72391",
+  "PARAMS":{"x":0,"y":3,"w":2,"h":1,"INITVALUE":"#FF0000"},
+  "PROPS":{"label":"Renk","placeholder":"Bir renk seç"},
+  "DESCRIPTION":"Panel rengi"
+}
+```
+
+**Örnek 2: Başlangıç değeri yeşil**
+```json
+{
+  "TYPE":"COLORPICKER",
+  "NAME":"COLORPICKER72392",
+  "PARAMS":{"x":0,"y":4,"w":2,"h":1,"INITVALUE":"#00FF00"},
+  "PROPS":{"label":"Renk","placeholder":"Bir renk seç"},
+  "DESCRIPTION":"Panel rengi"
+}
+```
+
+**Örnek 3: Başlangıç değeri mavi**
+```json
+{
+  "TYPE":"COLORPICKER",
+  "NAME":"COLORPICKER72393",
+  "PARAMS":{"x":0,"y":5,"w":2,"h":1,"INITVALUE":"#0000FF"},
+  "PROPS":{"label":"Renk","placeholder":"Bir renk seç"},
+  "DESCRIPTION":"Panel rengi"
+}
+```
+
+### 10.17 BUTTON    
+
+**Tanım:** Tıklanabilir buton alanı, kullanıcı işlemlerini tetikler.
+
+#### JSON-R Yapısı Örneği
+
+```json
+{
+  "TYPE":"BUTTON",
+  "NAME":"BUTTON1",
+  "PARAMS":{"x":0,"y":4,"w":2,"h":1,"INITVALUE":"Kayıt"},
+  "EVENTS":[
+    {"ACTION":"onClick","EVENT":"USERCODE","LABEL":"Kayıt İşlemi","CODE":"alert('Kayıt Edildi')","ERROR":"alert('Kayıt Hatası')"}
+  ]
+}
+```
+
+#### Alan Açıklamaları
+
+| Alan        | Açıklama |
+|-------------|----------|
+| TYPE        | Element tipi (BUTTON) |
+| NAME        | `_dataBus` tablosundaki alan adı ile eşleşir |
+| PARAMS      | Sayfa üzerindeki konum ve boyut (`x,y,w,h`), `INITVALUE` buton üzerindeki yazı |
+| EVENTS      | Kullanıcı etkileşimleri (onClick, onMouseEnter vb.)<br>CODE → başarılı işlem, ERROR → hata durumu |
+
+#### Kullanım Mantığı
+
+1. PARAMS.INITVALUE ile buton üzerinde görünen yazı belirlenir.  
+2. EVENTS ile kullanıcı tıklamaları yakalanır.  
+3. onClick EVENT ile USERCODE çalıştırılır. Örneğin alert, dataBus güncelleme veya başka fonksiyon çağrısı yapılabilir.  
+
+#### Örnekler
+
+**Örnek 1: Basit kayıt butonu**
+```json
+{
+  "TYPE":"BUTTON",
+  "NAME":"BUTTON1",
+  "PARAMS":{"x":0,"y":4,"w":2,"h":1,"INITVALUE":"Kayıt"},
+  "EVENTS":[
+    {"ACTION":"onClick","EVENT":"USERCODE","LABEL":"Kayıt İşlemi","CODE":"alert('Kayıt Edildi')","ERROR":"alert('Kayıt Hatası')"}
+  ]
+}
+```
+
+**Örnek 2: Silme butonu**
+```json
+{
+  "TYPE":"BUTTON",
+  "NAME":"BUTTON2",
+  "PARAMS":{"x":2,"y":4,"w":2,"h":1,"INITVALUE":"Sil"},
+  "EVENTS":[
+    {"ACTION":"onClick","EVENT":"USERCODE","LABEL":"Silme İşlemi","CODE":"alert('Kayıt Silindi')","ERROR":"alert('Silme Hatası')"}
+  ]
+}
+```
+
+**Örnek 3: Güncelleme butonu**
+```json
+{
+  "TYPE":"BUTTON",
+  "NAME":"BUTTON3",
+  "PARAMS":{"x":4,"y":4,"w":2,"h":1,"INITVALUE":"Güncelle"},
+  "EVENTS":[
+    {"ACTION":"onClick","EVENT":"USERCODE","LABEL":"Güncelleme İşlemi","CODE":"alert('Kayıt Güncellendi')","ERROR":"alert('Güncelleme Hatası')"}
+  ]
+}
+```
+
+
+
+---
